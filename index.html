@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronômetro MRG AudioBranding</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f0e8;
+  --surface: #fff;
+  --ink: #1a1410;
+  --ink-soft: #6b5e4e;
+  --border: #d9d0c0;
+  --accent-1: #c8430a;   /* quente/varejo */
+  --accent-2: #1a6b3a;   /* normal/verde */
+  --accent-3: #1a3a6b;   /* institucional/azul */
+  --accent-4: #7a1a6b;   /* dramática/vinho */
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  padding: 32px 16px 64px;
+}
+
+/* Grain */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-size: 256px;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Header */
+header {
+  padding-bottom: 28px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 48px;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header-right { display: none; }
+
+.header-brand {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.tagline {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+
+@media (max-width: 480px) {
+  .header-brand { font-size: 28px; }
+  .tagline { font-size: 9px; letter-spacing: 0.1em; }
+}
+
+/* Layout */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 640px) {
+  .bottom-grid { grid-template-columns: 1fr; }
+}
+
+/* Text area panel */
+.panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  padding: 0;
+  position: relative;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #faf7f2;
+}
+
+.panel-label {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.word-count {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.word-count strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+textarea {
+  width: 100%;
+  min-height: 280px;
+  padding: 20px;
+  border: none;
+  outline: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: transparent;
+  resize: vertical;
+}
+
+textarea::placeholder { color: #bbb0a0; }
+
+.char-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+  background: #faf7f2;
+}
+
+.char-pill {
+  background: var(--border);
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.btn-clear {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition: all 0.15s;
+  letter-spacing: 0.1em;
+}
+
+.btn-clear:hover { background: var(--border); color: var(--ink); }
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Style selector */
+.styles-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+
+.styles-panel .panel-header {
+  background: #faf7f2;
+}
+
+.style-options {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.style-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  transition: all 0.15s;
+  text-align: left;
+  position: relative;
+}
+
+.style-btn:hover { background: #f5f0e8; }
+
+.style-btn.active {
+  border-color: var(--active-color);
+  background: color-mix(in srgb, var(--active-color) 6%, transparent);
+}
+
+.style-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--active-color);
+  flex-shrink: 0;
+}
+
+.style-info { flex: 1; }
+.style-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink);
+  display: block;
+}
+.style-desc {
+  font-size: 9px;
+  color: var(--ink-soft);
+  letter-spacing: 0.05em;
+  display: block;
+  margin-top: 2px;
+}
+.style-wpm {
+  font-size: 10px;
+  color: var(--ink-soft);
+  text-align: right;
+  flex-shrink: 0;
+}
+.style-wpm strong {
+  display: block;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--active-color);
+}
+
+/* Results */
+.results-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+
+.result-main {
+  padding: 24px 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--active-color, #1a6b3a) 5%, #fff);
+  transition: background 0.3s;
+}
+
+.result-time {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--active-color, #1a6b3a);
+  transition: color 0.3s;
+}
+
+.result-label {
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* Spot reference */
+.spots {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.spots-title {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.spot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.spot-item {
+  padding: 10px;
+  background: #f5f0e8;
+  text-align: center;
+}
+
+.spot-duration {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  display: block;
+}
+
+.spot-words {
+  font-size: 9px;
+  color: var(--ink-soft);
+  display: block;
+  margin-top: 2px;
+}
+
+.spot-item.match {
+  background: color-mix(in srgb, var(--active-color, #1a6b3a) 12%, #fff);
+  outline: 1.5px solid var(--active-color, #1a6b3a);
+}
+
+/* Fit meter */
+.fit-meter {
+  padding: 14px 20px;
+}
+
+.fit-title {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.fit-bar-wrap {
+  height: 6px;
+  background: var(--border);
+  overflow: hidden;
+  position: relative;
+}
+
+.fit-bar-fill {
+  height: 100%;
+  background: var(--active-color, #1a6b3a);
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1), background 0.3s;
+  max-width: 100%;
+}
+
+.fit-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 9px;
+  color: var(--ink-soft);
+}
+
+.fit-status {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  min-height: 16px;
+}
+
+.fit-status strong { color: var(--ink); }
+
+/* Tips */
+.tips-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  padding: 16px 20px;
+}
+
+.tips-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+}
+
+.tip-item {
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+
+.tip-item:first-of-type { border-top: none; padding-top: 0; }
+
+.tip-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+/* Footer */
+footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+  text-align: center;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <div class="header-left">
+      <div class="header-brand">MRG AudioBranding</div>
+      <div class="tagline">Cronômetro de Locução Publicitária</div>
+      <div class="tagline">Baseado em padrões do mercado brasileiro</div>
+    </div>
+    <div class="header-right">
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- Texto / Roteiro - full width -->
+    <!-- Text Input -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-label">Texto / Roteiro</span>
+          <span class="word-count">
+            <strong id="wordNum">0</strong> palavras &nbsp;·&nbsp; <strong id="charNum">0</strong> caracteres
+          </span>
+        </div>
+        <textarea id="textInput" placeholder="Cole ou digite o texto do roteiro aqui...
+
+Exemplo: Promoção imperdível! Este fim de semana, aproveite até 50% de desconto em toda a loja. São produtos selecionados com qualidade garantida. Corra, porque as ofertas são por tempo limitado e enquanto durarem os estoques. Venha nos visitar ou acesse nosso site. A gente tem o que você precisa pelo melhor preço!"></textarea>
+        <div class="char-bar">
+          <span>Contagem de palavras sem pontuação</span>
+          <button class="btn-clear" onclick="clearText()">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 2 columns -->
+    <div class="bottom-grid">
+
+      <!-- Col 1: Estilo de Locução -->
+      <div>
+        <!-- Style selector -->
+      <div class="styles-panel">
+        <div class="panel-header">
+          <span class="panel-label">Estilo de Locução</span>
+        </div>
+        <div class="style-options">
+
+          <button class="style-btn" id="btn-dramatica" style="--active-color: #7a1a6b"
+            onclick="selectStyle('dramatica')">
+            <div class="style-dot" style="background:#7a1a6b"></div>
+            <div class="style-info">
+              <span class="style-name">Dramática / Pausada</span>
+              <span class="style-desc">Poesia, emocional, institucional de peso</span>
+            </div>
+            <div class="style-wpm" style="--active-color:#7a1a6b">
+              <strong>130</strong>
+              <span>ppm</span>
+            </div>
+          </button>
+
+          <button class="style-btn active" id="btn-conversada" style="--active-color: #1a3a6b"
+            onclick="selectStyle('conversada')">
+            <div class="style-dot" style="background:#1a3a6b"></div>
+            <div class="style-info">
+              <span class="style-name">Conversada</span>
+              <span class="style-desc">Institucional, serviços, imobiliária, saúde</span>
+            </div>
+            <div class="style-wpm" style="--active-color:#1a3a6b">
+              <strong>145</strong>
+              <span>ppm</span>
+            </div>
+          </button>
+
+          <button class="style-btn" id="btn-normal" style="--active-color: #1a6b3a"
+            onclick="selectStyle('normal')">
+            <div class="style-dot" style="background:#1a6b3a"></div>
+            <div class="style-info">
+              <span class="style-name">Normal / Padrão</span>
+              <span class="style-desc">Varejo, farmácia, concessionária</span>
+            </div>
+            <div class="style-wpm" style="--active-color:#1a6b3a">
+              <strong>155</strong>
+              <span>ppm</span>
+            </div>
+          </button>
+
+          <button class="style-btn" id="btn-varejo" style="--active-color: #c8430a"
+            onclick="selectStyle('varejo')">
+            <div class="style-dot" style="background:#c8430a"></div>
+            <div class="style-info">
+              <span class="style-name">Varejo Rápido</span>
+              <span class="style-desc">Promoção agressiva, liquidação, carro de som</span>
+            </div>
+            <div class="style-wpm" style="--active-color:#c8430a">
+              <strong>183</strong>
+              <span>ppm</span>
+            </div>
+          </button>
+
+        </div>
+      </div>
+      </div>
+
+      <!-- Col 2: Duração Estimada -->
+      <div>
+        <!-- Results -->
+      <div class="results-panel" id="resultsPanel" style="--active-color: #1a3a6b">
+        <div class="result-main">
+          <div class="result-time" id="resultTime">—</div>
+          <div class="result-label">Duração estimada</div>
+        </div>
+
+        <div class="spots">
+          <div class="spots-title">Referência de spots publicitários</div>
+          <div class="spot-grid" id="spotGrid">
+            <div class="spot-item" id="spot-15">
+              <span class="spot-duration">:15s</span>
+              <span class="spot-words" id="w15">— pal.</span>
+            </div>
+            <div class="spot-item" id="spot-30">
+              <span class="spot-duration">:30s</span>
+              <span class="spot-words" id="w30">— pal.</span>
+            </div>
+            <div class="spot-item" id="spot-45">
+              <span class="spot-duration">:45s</span>
+              <span class="spot-words" id="w45">— pal.</span>
+            </div>
+            <div class="spot-item" id="spot-60">
+              <span class="spot-duration">:60s</span>
+              <span class="spot-words" id="w60">— pal.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fit-meter">
+          <div class="fit-title">Encaixe no spot mais próximo</div>
+          <div class="fit-bar-wrap">
+            <div class="fit-bar-fill" id="fitBar" style="width:0%"></div>
+          </div>
+          <div class="fit-labels">
+            <span>0%</span><span>50%</span><span>100%</span>
+          </div>
+          <div class="fit-status" id="fitStatus">Cole o texto para ver o encaixe.</div>
+        </div>
+      </div>
+      </div>
+
+    </div><!-- end bottom-grid -->
+
+    <!-- Tips full width -->
+    <!-- Tips -->
+        <div class="tip-item"><div class="tip-dot"></div><span>Sempre valide com uma leitura em voz alta — é o método mais preciso.</span></div>
+      </div>
+
+  </div><!-- end layout -->
+
+  <footer>
+    <div>MRG AudioBranding</div>
+    <div>Cronômetro de Locução Publicitária</div>
+  </footer>
+
+</div><!-- end page -->
+
+<script>
+// ── Dados de estilo ──────────────────────────────────────────────
+const STYLES = {
+  dramatica:  { wpm: 130, color: '#7a1a6b' },
+  conversada: { wpm: 145, color: '#1a3a6b' },
+  normal:     { wpm: 155, color: '#1a6b3a' },
+  varejo:     { wpm: 183, color: '#c8430a' }
+};
+
+// Spot padrão (segundos)
+const SPOTS = [15, 30, 45, 60];
+
+let currentStyle = 'conversada';
+
+// ── Utilitários ──────────────────────────────────────────────────
+function countWords(text) {
+  // Remove pontuação, conta apenas palavras
+  return text
+    .replace(/[^\w\sÀ-ÿ]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(w => w.length > 0).length;
+}
+
+function formatTime(seconds) {
+  if (!seconds || seconds === 0) return '—';
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  if (m === 0) return s + 's';
+  return m + 'min ' + (s > 0 ? s + 's' : '');
+}
+
+// ── Atualizar UI ─────────────────────────────────────────────────
+function update() {
+  const text = document.getElementById('textInput').value;
+  const words = countWords(text);
+  const chars = text.replace(/\s/g, '').length;
+
+  document.getElementById('wordNum').textContent = words;
+  document.getElementById('charNum').textContent = chars;
+
+  const { wpm, color } = STYLES[currentStyle];
+
+  // Duração estimada
+  const durationSec = words > 0 ? (words / wpm) * 60 : 0;
+  document.getElementById('resultTime').textContent = words > 0 ? formatTime(durationSec) : '—';
+
+  // Palavras por spot
+  SPOTS.forEach(spot => {
+    const wordsForSpot = Math.round((wpm * spot) / 60);
+    document.getElementById('w' + spot).textContent = wordsForSpot + ' pal.';
+  });
+
+  // Spot mais próximo
+  SPOTS.forEach(spot => {
+    document.getElementById('spot-' + spot).classList.remove('match');
+  });
+
+  if (words > 0) {
+    // Achar o spot mais próximo
+    let closestSpot = SPOTS[0];
+    let minDiff = Infinity;
+    SPOTS.forEach(spot => {
+      const wordsForSpot = (wpm * spot) / 60;
+      const diff = Math.abs(words - wordsForSpot);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestSpot = spot;
+      }
+    });
+
+    document.getElementById('spot-' + closestSpot).classList.add('match');
+
+    // Barra de encaixe
+    const wordsForClosest = (wpm * closestSpot) / 60;
+    const pct = Math.min(100, Math.round((words / wordsForClosest) * 100));
+    document.getElementById('fitBar').style.width = pct + '%';
+
+    const over = words > wordsForClosest;
+    const diff = Math.abs(Math.round(words - wordsForClosest));
+    let status;
+    if (diff === 0) {
+      status = '<strong>Encaixe perfeito</strong> no spot de :' + closestSpot + 's!';
+    } else if (over) {
+      status = '<strong>' + diff + ' palavras a mais</strong> para o spot de :' + closestSpot + 's.';
+    } else {
+      status = '<strong>' + diff + ' palavras a menos</strong> para completar o spot de :' + closestSpot + 's.';
+    }
+    document.getElementById('fitStatus').innerHTML = status;
+  } else {
+    document.getElementById('fitBar').style.width = '0%';
+    document.getElementById('fitStatus').textContent = 'Cole o texto para ver o encaixe.';
+  }
+
+  // Atualizar cor do results-panel
+  document.getElementById('resultsPanel').style.setProperty('--active-color', color);
+}
+
+// ── Selecionar estilo ────────────────────────────────────────────
+function selectStyle(style) {
+  currentStyle = style;
+  // Remover active de todos
+  document.querySelectorAll('.style-btn').forEach(btn => btn.classList.remove('active'));
+  // Adicionar ao selecionado
+  document.getElementById('btn-' + style).classList.add('active');
+  update();
+}
+
+// ── Limpar texto ─────────────────────────────────────────────────
+function clearText() {
+  document.getElementById('textInput').value = '';
+  update();
+}
+
+// ── Event listeners ──────────────────────────────────────────────
+document.getElementById('textInput').addEventListener('input', update);
+
+// Inicializar
+update();
+</script>
+
+</body>
+</html>
